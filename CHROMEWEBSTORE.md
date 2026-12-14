@@ -21,24 +21,23 @@ Export your Google Gemini (gemini.google.com) conversations to 5 document format
 
 Whether you need to save chat histories into your personal knowledge base (Obsidian, Notion, Logseq), share formatted reports in Microsoft Word, archive chats with offline images, or create structured JSON backups, Gemini Chat Exporter handles it seamlessly on your local device.
 
-✨ KEY FEATURES:
-• 📝 Markdown (.md): Export with code fences, syntax highlighting, LaTeX math equations ($inline$ and $$block$$), GFM tables, and Deep Think / Thinking process callouts.
-• 📄 Word Document (.docx): Cleanly styled Microsoft Word documents with headers, tables, callout boxes, and embedded images.
-• 🌐 Single Webpage (.html): Self-contained, portable HTML file with dark/light theme toggle and images embedded as base64 data URIs (no internet required to view).
-• 🗂️ Webpage + Images (.zip): Complete archive containing index.html, styles.css, and a separate images/ folder with full-resolution extracted assets.
-• 📊 Structured JSON (.json): Complete normalized chat transcript schema for developers, LLM pipelines, and backups.
+KEY FEATURES:
+• Markdown (.md), with code fences and tables
+• Word Document (.docx)
+• Single Webpage (.html) with images from Gemini's replies embedded
+• Webpage + Images (.zip)
+• Structured JSON (.json)
+• Copy to Clipboard as Markdown
 
-🧠 FULL SUPPORT FOR MODERN GEMINI CAPABILITIES:
-• Thinking Process & Deep Reasoning traces (collapsible and formatted)
-• Google Search Grounding sources & citation footnotes
-• Python Code Execution cells with input code and stdout outputs
-• LaTeX & KaTeX mathematical formulas
-• Multimodal user uploads (user-attached images and files)
+PRIVACY:
+• Conversion happens in your browser.
+• No analytics or telemetry.
 
-🔒 PRIVACY & SECURITY FIRST:
-• 100% Client-Side: All processing, conversion, and packaging happens in your browser.
-• Zero Telemetry: No external tracking, analytics, or remote API requests.
-• Built-in XSS Sanitization: All HTML output is sanitized via DOMPurify before export.
+LIMITATIONS:
+• Only the part of a chat loaded on the page is exported.
+• Video, audio and uploaded files are not downloaded.
+
+Not affiliated with or endorsed by Google.
 
 HOW TO USE:
 1. Open any chat on gemini.google.com.
@@ -57,7 +56,6 @@ The Chrome Web Store review team requires explicit, specific explanations for ev
 | `downloads` | Required to trigger local file downloads (`.md`, `.docx`, `.html`, `.zip`, `.json`) directly to the user's default Downloads folder without intermediate server round-trips. |
 | `scripting` | Required to inject `content.js` on-demand into Gemini tabs that were opened prior to installing or updating the extension, eliminating the need for users to reload active tabs. |
 | `activeTab` | Required to access and interact with the active Gemini tab when the user clicks the extension action icon. |
-| `tabs` | Required to read the URL and title of the active tab to confirm the user is on `gemini.google.com` and generate an accurate document filename from the chat title. |
 | `host_permissions: https://gemini.google.com/*` | Restricts content script execution and DOM scraping strictly to Google Gemini domains. The extension cannot interact with or access any other websites. |
 
 ---

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Firefox 140+ build (`dist/firefox`), alongside Chrome (`dist/chrome`).
 - `npm run package` writes a zip for each browser.
+- `install.sh` installer, with optional Firefox signing.
+- Install, user, publishing and privacy guides in `docs/`.
 
 ### Changed
 - `src/` is now the only copy of the extension; the older root JavaScript and vendored libraries are removed.

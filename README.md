@@ -24,14 +24,12 @@ A privacy-first, zero-telemetry Chrome and Firefox extension (Manifest V3) that 
 ## Installation
 
 ```bash
-npm install
-npm run build     # dist/chrome/ and dist/firefox/
-npm run package   # also writes a .zip for each browser into dist/
+git clone https://github.com/bsommers/gemini-chat-exporter
+cd gemini-chat-exporter
+./install.sh
 ```
 
-**Chrome:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select `dist/chrome`.
-
-**Firefox (140 or later):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `dist/firefox/manifest.json`. Firefox removes temporary add-ons when it restarts; a permanent install needs a build signed through [addons.mozilla.org](https://addons.mozilla.org).
+Then finish in your browser as the script describes. Full steps, including a permanent Firefox install, are in [docs/INSTALL.md](docs/INSTALL.md).
 
 ---
 
@@ -100,6 +98,8 @@ npm run typecheck
 
 ## Documentation
 
+- [Install](docs/INSTALL.md) and [User Guide](docs/USER_GUIDE.md), including known limitations.
+- [Publishing to the stores](docs/PUBLISHING.md) and [Privacy Policy](docs/PRIVACY.md).
 - [Build & Packaging Guide](docs/BUILD_AND_PACKAGING.md) — Packaging pipeline, Chrome and Firefox builds, and distribution archives.
 - [Architecture & Modernization Reference](docs/ARCHITECTURE.md) — DOM selectors, KaTeX math parsing, thinking blocks, and intermediate data schema.
 - [Security Notes](docs/SECURITY.md) — Manifest V3 permissions, threat model, and zero-telemetry design.
