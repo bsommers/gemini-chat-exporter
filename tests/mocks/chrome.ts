@@ -22,7 +22,8 @@ export function createChromeMock() {
       onMessage: {
         addListener: vi.fn()
       },
-      sendMessage: vi.fn()
+      sendMessage: vi.fn(),
+      getManifest: vi.fn(() => ({ version: '1.1.0' }))
     }
   };
 }

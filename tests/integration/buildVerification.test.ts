@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const rootDir = path.resolve(__dirname, '../..');
-const distDir = path.join(rootDir, 'dist');
+const distDir = path.join(rootDir, 'dist/chrome');
 
 beforeAll(() => {
   execSync('npm run build', { cwd: rootDir, stdio: 'pipe' });
@@ -49,6 +49,24 @@ describe('dist/ packaging', () => {
     expect(files.some((f) => f.includes('.test.'))).toBe(false);
     expect(files.some((f) => f.endsWith('.ts') || f.endsWith('.tsx'))).toBe(false);
     expect(files.some((f) => f.includes('node_modules'))).toBe(false);
+  });
+});
+
+describe('dist/firefox', () => {
+  const firefoxDir = path.join(rootDir, 'dist/firefox');
+  const read = () => JSON.parse(fs.readFileSync(path.join(firefoxDir, 'manifest.json'), 'utf8'));
+
+  it('uses a background script with an extension ID instead of a service worker', () => {
+    const manifest = read();
+    expect(manifest.background).toEqual({ scripts: ['background.js'] });
+    expect(manifest.browser_specific_settings.gecko.id).toBeTruthy();
+  });
+
+  it('keeps the Chrome permissions and ships the same files', () => {
+    const chromeManifest = JSON.parse(fs.readFileSync(path.join(distDir, 'manifest.json'), 'utf8'));
+    for (const permission of chromeManifest.permissions) expect(read().permissions).toContain(permission);
+    expect(walk(firefoxDir).map((f) => path.relative(firefoxDir, f)).sort())
+      .toEqual(walk(distDir).map((f) => path.relative(distDir, f)).sort());
   });
 });
 

@@ -2,7 +2,7 @@
 
 > **⚠️ Disclaimer:** This software is provided "as is" with no warranty. All users assume full responsibility for its use. See [DISCLAIMER.md](DISCLAIMER.md) for details.
 
-A privacy-first, zero-telemetry Chrome extension (Manifest V3) that exports any [Gemini](https://gemini.google.com) conversation to Markdown, Word Document, Webpage, ZIP, or structured JSON in one click.
+A privacy-first, zero-telemetry Chrome and Firefox extension (Manifest V3) that exports any [Gemini](https://gemini.google.com) conversation to Markdown, Word Document, Webpage, ZIP, or structured JSON in one click.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
@@ -21,24 +21,17 @@ A privacy-first, zero-telemetry Chrome extension (Manifest V3) that exports any 
 
 ---
 
-## Installation & Distribution
+## Installation
 
-### Option A: Use the Clean Pre-built Extension (`dist/unpacked`)
-For the cleanest installation without developer files, tests, or documentation:
+```bash
+npm install
+npm run build     # dist/chrome/ and dist/firefox/
+npm run package   # also writes a .zip for each browser into dist/
+```
 
-1. Clone or download this repository.
-2. Build the distribution:
-   ```bash
-   npm install
-   npm run build
-   ```
-   This generates:
-   - `dist/unpacked/`: Clean directory containing only Chrome runtime files.
-   - `dist/gemini-chat-exporter-v1.1.0.zip`: Standalone release package ready to distribute.
-3. Open Chrome and navigate to `chrome://extensions`.
-4. Toggle on **Developer mode** in the top-right corner.
-5. Click **Load unpacked** and select the `dist/unpacked` folder (or the root project directory).
-6. The **Gemini Exporter** icon appears in your Chrome toolbar.
+**Chrome:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select `dist/chrome`.
+
+**Firefox (140 or later):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `dist/firefox/manifest.json`. Firefox removes temporary add-ons when it restarts; a permanent install needs a build signed through [addons.mozilla.org](https://addons.mozilla.org).
 
 ---
 
@@ -69,11 +62,11 @@ For the cleanest installation without developer files, tests, or documentation:
 │                      Extension Popup                   │
 │                        (popup.js)                      │
 │  ┌──────────────────────────────────────────────────┐  │
-│  │                   Exporters                      │  │
-│  │ • markdown.js (Turndown + GFM table / math rules)│  │
-│  │ • json_export.js (Structured JSON schema)        │  │
-│  │ • docx_export.js (docx.js + proportional bounds) │  │
-│  │ • html_single.js & html_linked.js (JSZip)        │  │
+│  │              Exporters (src/exporters)           │  │
+│  │ • markdown.ts (Turndown + GFM tables)            │  │
+│  │ • json.ts (structured JSON)                      │  │
+│  │ • docx.ts                                        │  │
+│  │ • htmlSingle.ts & htmlLinked.ts (JSZip)          │  │
 │  └──────────────────────────────────────────────────┘  │
 └────────────┬─────────────────────────────┬─────────────┘
              │                             │
@@ -98,19 +91,16 @@ For the cleanest installation without developer files, tests, or documentation:
 
 ## Development & Testing
 
-This project uses Node.js 20's native test runner (`node:test`) and JSDOM to test extraction and export logic without browser dependencies:
+Source lives in `src/`. Tests use Vitest and JSDOM. `src/manifest.json` is the Chrome manifest; `src/manifest.firefox.json` holds the keys Firefox replaces or adds.
 
 ```bash
-# Run unit test suite (20+ tests)
 npm test
-
-# Build unpacked extension and zip release
-npm run build
+npm run typecheck
 ```
 
 ## Documentation
 
-- [Build & Packaging Guide](docs/BUILD_AND_PACKAGING.md) — Packaging pipeline, clean `dist/unpacked`, and distribution archives.
+- [Build & Packaging Guide](docs/BUILD_AND_PACKAGING.md) — Packaging pipeline, Chrome and Firefox builds, and distribution archives.
 - [Architecture & Modernization Reference](docs/ARCHITECTURE.md) — DOM selectors, KaTeX math parsing, thinking blocks, and intermediate data schema.
 - [Security Notes](docs/SECURITY.md) — Manifest V3 permissions, threat model, and zero-telemetry design.
 

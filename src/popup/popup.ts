@@ -1,5 +1,6 @@
 import type { ChatData } from '../content/types';
 import { exportMarkdown } from '../exporters/markdown';
+import { exportJson } from '../exporters/json';
 import { exportDocx } from '../exporters/docx';
 import { exportHtmlSingle } from '../exporters/htmlSingle';
 import { exportHtmlLinked } from '../exporters/htmlLinked';
@@ -107,6 +108,12 @@ export async function handleExportClick(format: string | undefined): Promise<voi
 
     const safeName = buildSafeFilename(chatData.title);
 
+    if (format === 'copy') {
+      await navigator.clipboard.writeText(exportMarkdown(chatData));
+      showStatus('✓ Copied Markdown to clipboard!', 'success');
+      return;
+    }
+
     let filename: string;
     let blob: Blob;
 
@@ -115,6 +122,11 @@ export async function handleExportClick(format: string | undefined): Promise<voi
         const md = exportMarkdown(chatData);
         filename = `${safeName}.md`;
         blob = new Blob([md], { type: 'text/markdown' });
+        break;
+      }
+      case 'json': {
+        filename = `${safeName}.json`;
+        blob = new Blob([exportJson(chatData)], { type: 'application/json' });
         break;
       }
       case 'docx': {
@@ -140,7 +152,9 @@ export async function handleExportClick(format: string | undefined): Promise<voi
     // Trigger download via object URL
     const url = URL.createObjectURL(blob);
     await chrome.downloads.download({ url, filename, saveAs: false });
-    URL.revokeObjectURL(url);
+    // download() resolves when the download starts, not when it finishes;
+    // Firefox can fail the download if the URL is revoked straight away.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
     showStatus(`✓ Exported as ${filename}`, 'success');
   } catch (err) {

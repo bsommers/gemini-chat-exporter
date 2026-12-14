@@ -170,3 +170,14 @@ body {
   color: #8ab4f8;
   border: 1px solid rgba(138, 180, 248, 0.15);
 }
+
+.copy-btn {
+  background: rgba(189, 147, 249, 0.06);
+  border-color: rgba(189, 147, 249, 0.25);
+  margin-top: 4px;
+}
+
+.copy-btn:hover {
+  background: rgba(189, 147, 249, 0.16);
+  border-color: rgba(189, 147, 249, 0.45);
+}

@@ -170,6 +170,46 @@ describe('popup.ts', () => {
       expect(document.getElementById('status')!.textContent).toContain('Exported as A-Chat.md');
     });
 
+    it('exports JSON including captured images', async () => {
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 1, url: 'https://gemini.google.com/app' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({
+        title: 'A Chat',
+        turns: [{ role: 'user', text: 'hi', html: '<p>hi</p>' }],
+        images: [{ id: 'image-0', base64: 'data:image/png;base64,AA==' }]
+      });
+      const { handleExportClick } = await loadPopup();
+
+      await handleExportClick('json');
+
+      expect(chromeMock.downloads.download.mock.calls[0][0].filename).toBe('A-Chat.json');
+      const blob = vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob;
+      const text = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsText(blob);
+      });
+      expect(JSON.parse(text).images[0].base64).toBe('data:image/png;base64,AA==');
+    });
+
+    it('copies Markdown to the clipboard without downloading', async () => {
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 1, url: 'https://gemini.google.com/app' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({
+        title: 'A Chat',
+        turns: [{ role: 'user', text: 'hi', html: '<p>hi</p>' }],
+        images: []
+      });
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      const { handleExportClick } = await loadPopup();
+
+      await handleExportClick('copy');
+
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('# A Chat'));
+      expect(chromeMock.downloads.download).not.toHaveBeenCalled();
+    });
+
     it('shows an error status for an unknown export format', async () => {
       const chromeMock = (globalThis as any).chrome;
       chromeMock.tabs.query.mockResolvedValue([{ id: 1, url: 'https://gemini.google.com/app' }]);

@@ -49,13 +49,13 @@ The extension requests **no** access to browsing history, bookmarks, storage, we
 
 **Mitigation:** Gemini's frontend sanitises AI responses before inserting them into the DOM. Markdown, JSON, and DOCX exports convert or strip raw HTML constructs and are not affected by this risk.
 
-### 2. Vendored Libraries
+### 2. Bundled Libraries
 
-**Risk:** Vendor libraries (`turndown.min.js`, `jszip.min.js`, `docx.min.js`) are bundled locally to avoid any external runtime network dependencies.
+**Risk:** Third-party code (`turndown`, `turndown-plugin-gfm`, `jszip`, `docx`, `dompurify`) ships inside the extension.
 
-**Verification:**
-| File | Package | Version |
-|---|---|---|
+**Mitigation:** Vite bundles it from the versions pinned in `package-lock.json`; nothing is loaded from the network at runtime.
+
+---|---|---|
 | `lib/turndown.min.js` | `turndown` | 7.1.3 |
 | `lib/jszip.min.js` | `jszip` | 3.10.1 |
 | `lib/docx.min.js` | `docx` | 8.5.0 |

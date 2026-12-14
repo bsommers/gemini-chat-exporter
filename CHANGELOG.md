@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Firefox 140+ build (`dist/firefox`), alongside Chrome (`dist/chrome`).
+- `npm run package` writes a zip for each browser.
+
+### Changed
+- `src/` is now the only copy of the extension; the older root JavaScript and vendored libraries are removed.
+- JSON export now includes citations and embedded image data.
+
+### Fixed
+- JSON export and Copy to Clipboard, missing from the `src/` popup, are back.
+- Download object URLs are no longer revoked as soon as the download starts.
+
 ## [v1.1.0] - 2026-10-01
 
 ### Added

@@ -24,7 +24,7 @@ export default defineConfig(() => {
 
   return {
     build: {
-      outDir: 'dist',
+      outDir: 'dist/chrome',
       emptyOutDir: isFirst,
       rollupOptions: {
         input: resolve(__dirname, ENTRIES[name]!),
