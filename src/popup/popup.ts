@@ -1,5 +1,5 @@
 import type { ChatData } from '../content/types';
-import { exportMarkdown } from '../exporters/markdown';
+import { exportMarkdown, exportMarkdownZip } from '../exporters/markdown';
 import { exportJson } from '../exporters/json';
 import { exportDocx } from '../exporters/docx';
 import { exportHtmlSingle } from '../exporters/htmlSingle';
@@ -119,9 +119,14 @@ export async function handleExportClick(format: string | undefined): Promise<voi
 
     switch (format) {
       case 'markdown': {
-        const md = exportMarkdown(chatData);
-        filename = `${safeName}.md`;
-        blob = new Blob([md], { type: 'text/markdown' });
+        // Images need files alongside the Markdown, so those chats become a ZIP.
+        if (chatData.images.some((img) => img.base64)) {
+          blob = await exportMarkdownZip(chatData, `${safeName}.md`);
+          filename = `${safeName}-markdown.zip`;
+        } else {
+          filename = `${safeName}.md`;
+          blob = new Blob([exportMarkdown(chatData)], { type: 'text/markdown' });
+        }
         break;
       }
       case 'json': {

@@ -85,8 +85,8 @@ describe('exportMarkdown', () => {
       turns: [{ role: 'model', text: 'img', html: '<img src="__IMAGE_PLACEHOLDER__image-0" alt="ignored" />' }],
       images: [{ id: 'image-0', src: 'https://example.com/x.png', alt: 'a diagram', base64: 'data:image/png;base64,AAA', ext: 'png' }]
     });
-    const output = exportMarkdown(chat);
-    expect(output).toContain('![a diagram](image-0.png)');
+    const output = exportMarkdown(chat, true);
+    expect(output).toContain('![a diagram](images/image-0.png)');
   });
 
   it('does not crash and omits Sources/blockquote sections when thought/citations are absent', () => {

@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JSON export now includes citations and embedded image data.
 
 ### Fixed
+- Markdown export now saves images (as a ZIP with an `images/` folder), including uploaded ones.
 - JSON export and Copy to Clipboard, missing from the `src/` popup, are back.
 - Download object URLs are no longer revoked as soon as the download starts.
 

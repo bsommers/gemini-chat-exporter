@@ -11,7 +11,7 @@ Install the extension first: see [INSTALL.md](INSTALL.md).
 
 | Choose | You get | Good for |
 |---|---|---|
-| Markdown | `.md` | Notes apps and Git repositories |
+| Markdown | `.md`, or a `.zip` with an `images/` folder if the chat has images | Notes apps and Git repositories |
 | Word Document | `.docx` | Editing and sharing |
 | Single Webpage | `.html` | One file that opens in any browser |
 | Webpage + Images | `.zip` | A page with its images as separate files |
@@ -23,8 +23,8 @@ Install the extension first: see [INSTALL.md](INSTALL.md).
 Check an export before you rely on it, especially before deleting the original chat.
 
 - **Long chats:** only the part loaded on the page is exported.
-- **Images you uploaded:** missing from Markdown, Word and both webpage formats.
-- **Images in Markdown:** the file links to images that aren't saved. Use Webpage + Images if you need them.
+- **Images you uploaded:** missing from Word and both webpage formats.
+- **Copy to Clipboard:** copies text only; images appear as web links or a "not saved" note.
 - **Math:** formulas may not come through correctly.
 - **Video, audio and uploaded files:** not downloaded.
 - **Code:** stays inside the document; it isn't saved as separate files.

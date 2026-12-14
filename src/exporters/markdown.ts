@@ -1,6 +1,7 @@
+import JSZip from 'jszip';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
-import type { ChatData, Citation, Thought } from '../content/types';
+import type { ChatData, Citation, ImageAsset, Thought } from '../content/types';
 
 function renderThought(thought: Thought): string {
   const header = thought.duration ? `Thinking (${thought.duration})` : 'Thinking';
@@ -19,7 +20,45 @@ function renderCitations(citations: Citation[]): string {
   return lines.join('\n');
 }
 
-export function exportMarkdown(chatData: ChatData): string {
+const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg'
+};
+
+/** Path of an image inside the Markdown ZIP, named for its real type. */
+function imageFile(img: ImageAsset): string {
+  const mime = img.base64?.match(/^data:([^;,]+)/)?.[1] ?? '';
+  return `images/${img.id}.${EXTENSIONS[mime] ?? img.ext ?? 'png'}`;
+}
+
+/**
+ * Link to an image. With `bundled`, captured images point into the ZIP;
+ * otherwise (or if the capture failed) they point at the web address, when
+ * there is one that works outside the page.
+ */
+function imageMarkdown(img: ImageAsset, bundled: boolean): string {
+  const alt = (img.alt || img.id).replace(/[\[\]\n]/g, ' ');
+  if (bundled && img.base64?.startsWith('data:')) return `![${alt}](${imageFile(img)})`;
+  if (/^https?:/.test(img.src)) return `![${alt}](${img.src})`;
+  return `*[Image not saved: ${alt}]*`;
+}
+
+/** Markdown file plus the images it links to. */
+export async function exportMarkdownZip(chatData: ChatData, filename: string): Promise<Blob> {
+  const zip = new JSZip();
+  zip.file(filename, exportMarkdown(chatData, true));
+  for (const img of chatData.images) {
+    if (img.base64?.startsWith('data:')) {
+      zip.file(imageFile(img), img.base64.slice(img.base64.indexOf(',') + 1), { base64: true });
+    }
+  }
+  return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+}
+
+export function exportMarkdown(chatData: ChatData, bundled = false): string {
   const { title, turns, images } = chatData;
   const lines: string[] = [];
 
@@ -58,8 +97,7 @@ export function exportMarkdown(chatData: ChatData): string {
       const rawSrc = (node as HTMLImageElement).getAttribute('src') || '';
       const id = rawSrc.replace('__IMAGE_PLACEHOLDER__', '');
       const imgMeta = images.find((i) => i.id === id);
-      const alt = imgMeta?.alt || id;
-      return `\n![${alt}](${id}.png)\n`;
+      return imgMeta ? `\n${imageMarkdown(imgMeta, bundled)}\n` : '';
     }
   });
 
@@ -68,6 +106,11 @@ export function exportMarkdown(chatData: ChatData): string {
       lines.push(`## 👤 You`);
       lines.push('');
       lines.push(turn.text.trim());
+      // turn.text has no images, so add the ones uploaded with this prompt.
+      for (const [, id] of turn.html.matchAll(/__IMAGE_PLACEHOLDER__(image-\d+)/g)) {
+        const img = images.find((i) => i.id === id);
+        if (img) lines.push('', imageMarkdown(img, bundled));
+      }
     } else {
       lines.push(`## 🤖 Gemini`);
       lines.push('');
