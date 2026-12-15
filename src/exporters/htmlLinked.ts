@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import type { ChatData } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
+import { imageIds, imageFile } from './imageFiles';
 import { renderThoughtHtml, renderCitationsHtml } from './htmlFragments';
 
 export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
@@ -11,13 +12,13 @@ export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
   // Add images to zip and build filename map
   const imageFileMap: Record<string, string> = {};
   for (const img of images) {
-    const filename = `${img.id}.${img.ext || 'png'}`;
+    const path = imageFile(img);
     if (img.base64) {
       // Strip data: header and decode
       const base64Data = img.base64.replace(/^data:[^;]+;base64,/, '');
-      imgFolder.file(filename, base64Data, { base64: true });
+      imgFolder.file(path.slice('images/'.length), base64Data, { base64: true });
     }
-    imageFileMap[img.id] = `images/${filename}`;
+    imageFileMap[img.id] = path;
   }
 
   function processHtml(html: string): string {
@@ -36,11 +37,15 @@ export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
       .replace(/"/g, '&quot;');
   }
 
+  function userImages(turn: (typeof turns)[number]): string {
+    return processHtml(imageIds(turn).map((id) => `<img src="__IMAGE_PLACEHOLDER__${id}" alt="${id}">`).join(''));
+  }
+
   const turnsHtml = turns
     .map((turn) => {
       const isUser = turn.role === 'user';
       const thoughtHtml = !isUser && turn.thought ? renderThoughtHtml(turn.thought, sanitizeHtml) : '';
-      const bodyHtml = isUser ? `<p class="user-text">${escapeHtml(turn.text)}</p>` : processHtml(turn.html);
+      const bodyHtml = isUser ? `<p class="user-text">${escapeHtml(turn.text)}</p>${userImages(turn)}` : processHtml(turn.html);
       const citationsHtml = !isUser && turn.citations?.length ? renderCitationsHtml(turn.citations) : '';
 
       return `
@@ -200,7 +205,7 @@ body {
   color: #f8f8f2;
   font-size: 13px;
 }
-.turn-model .turn-body img {
+.turn-body img {
   max-width: 100%;
   border-radius: 10px;
   margin: 10px 0;

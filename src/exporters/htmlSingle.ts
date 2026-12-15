@@ -1,5 +1,6 @@
 import type { ChatData } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
+import { imageIds } from './imageFiles';
 import { renderThoughtHtml, renderCitationsHtml } from './htmlFragments';
 
 export function exportHtmlSingle(chatData: ChatData): string {
@@ -23,11 +24,15 @@ export function exportHtmlSingle(chatData: ChatData): string {
     });
   }
 
+  function userImages(turn: (typeof turns)[number]): string {
+    return processHtml(imageIds(turn).map((id) => `<img src="__IMAGE_PLACEHOLDER__${id}" alt="${id}">`).join(''));
+  }
+
   const turnsHtml = turns
     .map((turn) => {
       const isUser = turn.role === 'user';
       const thoughtHtml = !isUser && turn.thought ? renderThoughtHtml(turn.thought, sanitizeHtml) : '';
-      const bodyHtml = isUser ? `<p class="user-text">${escapeHtml(turn.text)}</p>` : processHtml(turn.html);
+      const bodyHtml = isUser ? `<p class="user-text">${escapeHtml(turn.text)}</p>${userImages(turn)}` : processHtml(turn.html);
       const citationsHtml = !isUser && turn.citations?.length ? renderCitationsHtml(turn.citations) : '';
 
       return `
@@ -186,7 +191,7 @@ function getStyles(): string {
       color: #f8f8f2;
       font-size: 13px;
     }
-    .turn-model .turn-body img {
+    .turn-body img {
       max-width: 100%;
       border-radius: 10px;
       margin: 10px 0;

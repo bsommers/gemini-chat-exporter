@@ -1,5 +1,4 @@
 import type { Attachment, ImageAsset, Turn } from '../types';
-import { htmlToText } from '../extractor';
 import { scrapeImages } from './imageScraper';
 
 function scrapeAttachments(node: Element): Attachment[] {
@@ -29,19 +28,28 @@ export async function scrapeUserTurn(
   // Clone so image extraction (which mutates src/removes decorative imgs)
   // doesn't touch the live page.
   const clone = queryEl.cloneNode(true) as HTMLElement;
+  // Screen-reader labels ("You said ...") repeat the prompt.
+  clone.querySelectorAll('.cdk-visually-hidden, [class*="screen-reader"]').forEach((el) => el.remove());
 
-  const attachmentContainer = node.querySelector('.attachment-container') || node.querySelector('.image-preview');
-  const imagePreviewImgs = attachmentContainer ? attachmentContainer.querySelectorAll('img') : [];
-  if (imagePreviewImgs.length > 0) {
-    // Attachment images live outside `.query-text` in the DOM spec's markup,
-    // so pull them into the clone before running the shared scraper.
-    imagePreviewImgs.forEach((img) => clone.appendChild(img.cloneNode(true)));
+  // Read the prompt before images are added. Gemini renders one element per line.
+  const lines = Array.from(clone.querySelectorAll('.query-text-line'));
+  const text = (
+    lines.length > 0
+      ? lines.map((line) => line.textContent?.trim() ?? '').join('\n')
+      : (clone as HTMLElement).innerText || clone.textContent || ''
+  ).trim();
+
+  // Uploaded images sit outside `.query-text`, in containers that vary between
+  // Gemini releases, so take every other image in the turn.
+  if (queryEl !== node) {
+    node.querySelectorAll('img').forEach((img) => {
+      if (!queryEl.contains(img)) clone.appendChild(img.cloneNode(true));
+    });
   }
 
   await scrapeImages(clone, images, imageCounter);
 
   const html = clone.innerHTML.trim();
-  const text = ((clone as HTMLElement).innerText || clone.textContent || htmlToText(html)).trim();
   const attachments = scrapeAttachments(node);
 
   const turn: Turn = { role: 'user', html, text };

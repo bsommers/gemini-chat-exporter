@@ -4,6 +4,7 @@ import { exportJson } from '../exporters/json';
 import { exportDocx } from '../exporters/docx';
 import { exportHtmlSingle } from '../exporters/htmlSingle';
 import { exportHtmlLinked } from '../exporters/htmlLinked';
+import { fetchMissingImages } from './fetchImages';
 
 const statusEl = document.getElementById('status')!;
 const chatTitleEl = document.getElementById('chatTitle')!;
@@ -104,6 +105,9 @@ export async function handleExportClick(format: string | undefined): Promise<voi
       return;
     }
 
+    // Copy keeps web links, so it needs no image data.
+    const missing = format === 'copy' ? 0 : await fetchMissingImages(chatData.images ?? []);
+
     showStatus('Generating export…', 'loading');
 
     const safeName = buildSafeFilename(chatData.title);
@@ -161,7 +165,8 @@ export async function handleExportClick(format: string | undefined): Promise<voi
     // Firefox can fail the download if the URL is revoked straight away.
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
-    showStatus(`✓ Exported as ${filename}`, 'success');
+    const note = missing > 0 ? ` (${missing} image${missing === 1 ? '' : 's'} could not be downloaded)` : '';
+    showStatus(`✓ Exported as ${filename}${note}`, 'success');
   } catch (err) {
     console.error('Export error:', err);
     const message = err instanceof Error ? err.message : String(err);

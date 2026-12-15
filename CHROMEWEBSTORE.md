@@ -34,7 +34,6 @@ PRIVACY:
 • No analytics or telemetry.
 
 LIMITATIONS:
-• Only the part of a chat loaded on the page is exported.
 • Video, audio and uploaded files are not downloaded.
 
 Not affiliated with or endorsed by Google.
@@ -56,6 +55,7 @@ The Chrome Web Store review team requires explicit, specific explanations for ev
 | `downloads` | Required to trigger local file downloads (`.md`, `.docx`, `.html`, `.zip`, `.json`) directly to the user's default Downloads folder without intermediate server round-trips. |
 | `scripting` | Required to inject `content.js` on-demand into Gemini tabs that were opened prior to installing or updating the extension, eliminating the need for users to reload active tabs. |
 | `activeTab` | Required to access and interact with the active Gemini tab when the user clicks the extension action icon. |
+| `host_permissions: https://lh3.google.com/*`, `https://*.googleusercontent.com/*` | Google serves the images in a chat, including the user's uploads, from these hosts. The popup downloads them during an export so they can be saved in the file. |
 | `host_permissions: https://gemini.google.com/*` | Restricts content script execution and DOM scraping strictly to Google Gemini domains. The extension cannot interact with or access any other websites. |
 
 ---

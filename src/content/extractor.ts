@@ -1,6 +1,7 @@
 import type { ChatData, ImageAsset, Turn } from './types';
 import { scrapeUserTurn } from './scrapers/userTurn';
 import { scrapeModelTurn } from './scrapers/modelTurn';
+import { loadFullHistory } from './scrapers/loadHistory';
 
 // Re-exported for callers that imported imgToBase64 from here pre-Milestone 2;
 // the real implementation now lives in scrapers/imageScraper.ts.
@@ -44,6 +45,7 @@ export function getChatTitle(): string {
  * Main extraction function - walks all user-query and model-response elements.
  */
 export async function extractChat(): Promise<ChatData> {
+  await loadFullHistory();
   const title = getChatTitle();
 
   // Collect all turns in DOM order

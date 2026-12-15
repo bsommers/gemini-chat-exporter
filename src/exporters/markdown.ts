@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import type { ChatData, Citation, ImageAsset, Thought } from '../content/types';
+import { imageFile, imageIds } from './imageFiles';
 
 function renderThought(thought: Thought): string {
   const header = thought.duration ? `Thinking (${thought.duration})` : 'Thinking';
@@ -18,20 +19,6 @@ function renderCitations(citations: Citation[]): string {
     lines.push(`[${label}] [${c.title || c.url}](${c.url})${suffix}`);
   });
   return lines.join('\n');
-}
-
-const EXTENSIONS: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg'
-};
-
-/** Path of an image inside the Markdown ZIP, named for its real type. */
-function imageFile(img: ImageAsset): string {
-  const mime = img.base64?.match(/^data:([^;,]+)/)?.[1] ?? '';
-  return `images/${img.id}.${EXTENSIONS[mime] ?? img.ext ?? 'png'}`;
 }
 
 /**
@@ -107,7 +94,7 @@ export function exportMarkdown(chatData: ChatData, bundled = false): string {
       lines.push('');
       lines.push(turn.text.trim());
       // turn.text has no images, so add the ones uploaded with this prompt.
-      for (const [, id] of turn.html.matchAll(/__IMAGE_PLACEHOLDER__(image-\d+)/g)) {
+      for (const id of imageIds(turn)) {
         const img = images.find((i) => i.id === id);
         if (img) lines.push('', imageMarkdown(img, bundled));
       }

@@ -15,6 +15,7 @@ import {
 } from 'docx';
 import type { ChatData, Citation, ImageAsset, Thought } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
+import { imageIds } from './imageFiles';
 
 type DocxNode = Paragraph | Table | TextRun;
 
@@ -354,6 +355,10 @@ export async function exportDocx(chatData: ChatData): Promise<Blob> {
           spacing: { after: 200 }
         })
       );
+      for (const id of imageIds(turn)) {
+        const nodes = htmlToDocxChildren(`<img src="__IMAGE_PLACEHOLDER__${id}">`);
+        children.push(...nodes.filter((n): n is Paragraph => n instanceof Paragraph));
+      }
     } else {
       if (turn.thought) {
         children.push(renderThoughtCallout(turn.thought));

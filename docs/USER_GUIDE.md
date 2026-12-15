@@ -5,9 +5,10 @@ Install the extension first: see [INSTALL.md](INSTALL.md).
 ## Export a chat
 
 1. Open a conversation on [gemini.google.com](https://gemini.google.com).
-2. Scroll up until the start of the conversation has loaded.
-3. Click the **Gemini Exporter** toolbar icon.
-4. Choose a format. The file is saved to your downloads folder, named after the chat.
+2. Click the **Gemini Exporter** toolbar icon.
+3. Choose a format. The file is saved to your downloads folder, named after the chat.
+
+The exporter first scrolls up to load the whole chat, which can take a while on a long one. Keep the popup open until it finishes.
 
 | Choose | You get | Good for |
 |---|---|---|
@@ -22,8 +23,7 @@ Install the extension first: see [INSTALL.md](INSTALL.md).
 
 Check an export before you rely on it, especially before deleting the original chat.
 
-- **Long chats:** only the part loaded on the page is exported.
-- **Images you uploaded:** missing from Word and both webpage formats.
+- **Long chats:** the exporter scrolls to load older turns. If the start is still missing, scroll to the top yourself and export again.
 - **Copy to Clipboard:** copies text only; images appear as web links or a "not saved" note.
 - **Math:** formulas may not come through correctly.
 - **Video, audio and uploaded files:** not downloaded.
