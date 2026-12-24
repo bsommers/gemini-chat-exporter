@@ -1,10 +1,12 @@
 import type { ChatData } from '../content/types';
+import { getSourceLabel } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
 import { imageIds } from './imageFiles';
 import { renderThoughtHtml, renderCitationsHtml } from './htmlFragments';
 
 export function exportHtmlSingle(chatData: ChatData): string {
-  const { title, turns, images } = chatData;
+  const { title, turns, images, source } = chatData;
+  const sourceLabel = getSourceLabel(source);
 
   // Build image lookup map
   const imageMap: Record<string, (typeof images)[number]> = {};
@@ -39,7 +41,7 @@ export function exportHtmlSingle(chatData: ChatData): string {
     <div class="turn ${isUser ? 'turn-user' : 'turn-model'}">
       <div class="turn-avatar">${isUser ? '👤' : '✦'}</div>
       <div class="turn-content">
-        <div class="turn-role">${isUser ? 'You' : 'Gemini'}</div>
+        <div class="turn-role">${isUser ? 'You' : sourceLabel}</div>
         ${thoughtHtml}
         <div class="turn-body">${bodyHtml}</div>
         ${citationsHtml}
@@ -61,7 +63,7 @@ export function exportHtmlSingle(chatData: ChatData): string {
 <body>
   <div class="page">
     <div class="page-header">
-      <div class="page-logo">✦ Gemini</div>
+      <div class="page-logo">✦ ${sourceLabel}</div>
       <h1 class="page-title">${escapeHtml(title)}</h1>
       <div class="page-meta">Exported on ${new Date().toLocaleString()}</div>
     </div>

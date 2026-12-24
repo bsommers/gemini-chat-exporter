@@ -33,8 +33,15 @@ export interface Turn {
   attachments?: Attachment[];
 }
 
+export type ChatSource = 'gemini' | 'ai-mode';
+
+export function getSourceLabel(source?: ChatSource): string {
+  return source === 'ai-mode' ? 'Google AI Mode' : 'Gemini';
+}
+
 export interface ChatData {
   title: string;
+  source?: ChatSource;
   turns: Turn[];
   images: ImageAsset[];
   error?: string;

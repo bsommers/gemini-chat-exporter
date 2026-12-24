@@ -1,11 +1,13 @@
 import JSZip from 'jszip';
 import type { ChatData } from '../content/types';
+import { getSourceLabel } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
 import { imageIds, imageFile } from './imageFiles';
 import { renderThoughtHtml, renderCitationsHtml } from './htmlFragments';
 
 export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
-  const { title, turns, images } = chatData;
+  const { title, turns, images, source } = chatData;
+  const sourceLabel = getSourceLabel(source);
   const zip = new JSZip();
   const imgFolder = zip.folder('images')!;
 
@@ -52,7 +54,7 @@ export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
     <div class="turn ${isUser ? 'turn-user' : 'turn-model'}">
       <div class="turn-avatar">${isUser ? '👤' : '✦'}</div>
       <div class="turn-content">
-        <div class="turn-role">${isUser ? 'You' : 'Gemini'}</div>
+        <div class="turn-role">${isUser ? 'You' : sourceLabel}</div>
         ${thoughtHtml}
         <div class="turn-body">${bodyHtml}</div>
         ${citationsHtml}
@@ -72,7 +74,7 @@ export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
 <body>
   <div class="page">
     <div class="page-header">
-      <div class="page-logo">✦ Gemini</div>
+      <div class="page-logo">✦ ${sourceLabel}</div>
       <h1 class="page-title">${escapeHtml(title)}</h1>
       <div class="page-meta">Exported on ${new Date().toLocaleString()}</div>
     </div>
@@ -89,7 +91,7 @@ export async function exportHtmlLinked(chatData: ChatData): Promise<Blob> {
   zip.file('styles.css', cssContent);
 
   if (images.length > 0) {
-    zip.file('images/README.txt', `This folder contains ${images.length} image(s) extracted from the Gemini chat.\n`);
+    zip.file('images/README.txt', `This folder contains ${images.length} image(s) extracted from the ${sourceLabel} chat.\n`);
   }
 
   return await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });

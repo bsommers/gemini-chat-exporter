@@ -1,21 +1,33 @@
-import { extractChat, getChatTitle } from './extractor';
+import { detectActiveSource, extractChat, getChatTitle } from './extractor';
+import { getAiModeTitle } from './aiMode';
 
 interface ContentMessage {
   action: 'getTitle' | 'extractChat';
 }
 
-chrome.runtime.onMessage.addListener((msg: ContentMessage, _sender, sendResponse) => {
-  if (msg.action === 'getTitle') {
-    sendResponse({ title: getChatTitle() });
-    return true;
-  }
+const LISTENER_FLAG = '__gceMessageListenerRegistered';
 
-  if (msg.action === 'extractChat') {
-    extractChat()
-      .then((data) => sendResponse(data))
-      .catch((err: Error) => sendResponse({ error: err.message, turns: [], images: [] }));
-    return true; // async
-  }
+if (!(window as unknown as Record<string, unknown>)[LISTENER_FLAG]) {
+  (window as unknown as Record<string, unknown>)[LISTENER_FLAG] = true;
 
-  return undefined;
-});
+  chrome.runtime.onMessage.addListener((msg: ContentMessage, _sender, sendResponse) => {
+    if (msg.action === 'getTitle') {
+      if (detectActiveSource() === 'ai-mode') {
+        const title = getAiModeTitle(document);
+        sendResponse({ title, source: 'ai-mode', hasChat: title !== null });
+        return true;
+      }
+      sendResponse({ title: getChatTitle() });
+      return true;
+    }
+
+    if (msg.action === 'extractChat') {
+      extractChat()
+        .then((data) => sendResponse(data))
+        .catch((err: Error) => sendResponse({ error: err.message, turns: [], images: [] }));
+      return true; // async
+    }
+
+    return undefined;
+  });
+}

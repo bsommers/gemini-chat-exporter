@@ -2,7 +2,7 @@
 
 > **⚠️ Disclaimer:** This software is provided "as is" with no warranty. All users assume full responsibility for its use. See [DISCLAIMER.md](DISCLAIMER.md) for details.
 
-A privacy-first, zero-telemetry Chrome and Firefox extension (Manifest V3) that exports any [Gemini](https://gemini.google.com) conversation to Markdown, Word Document, Webpage, ZIP, or structured JSON in one click.
+A privacy-first, zero-telemetry Chrome and Firefox extension (Manifest V3) that exports [Gemini](https://gemini.google.com) and Google Search AI Mode sessions to Markdown, Word Document, Webpage, ZIP, or structured JSON in one click.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
@@ -35,12 +35,11 @@ Then finish in your browser as the script describes. Full steps, including a per
 
 ## Usage
 
-1. Open [gemini.google.com](https://gemini.google.com) and log in.
-2. Open any conversation.
-3. Click the **Gemini Exporter** icon in your toolbar.
-4. Click your desired export format or **Copy to Clipboard**. The file downloads automatically.
+1. Open [gemini.google.com](https://gemini.google.com) or a Google Search AI Mode conversation (`google.com` AI Mode or a `share.google/aimode/...` link).
+2. Click the **Gemini Exporter** icon in your toolbar.
+3. Click your desired export format or **Copy to Clipboard**. The file downloads automatically.
 
-> **Tip:** If you already had a Gemini tab open before installing or updating the extension, click the popup — it automatically injects `content.js` without requiring a page refresh.
+> **Tip:** Google Search AI Mode uses `activeTab` on-demand injection—no broad `google.com` host permission is required. If you already had a Gemini tab open before installing or updating the extension, click the popup and it automatically injects `content.js` without requiring a page refresh.
 
 ---
 
@@ -102,6 +101,7 @@ npm run typecheck
 - [Publishing to the stores](docs/PUBLISHING.md) and [Privacy Policy](docs/PRIVACY.md).
 - [Build & Packaging Guide](docs/BUILD_AND_PACKAGING.md) — Packaging pipeline, Chrome and Firefox builds, and distribution archives.
 - [Architecture & Modernization Reference](docs/ARCHITECTURE.md) — DOM selectors, KaTeX math parsing, thinking blocks, and intermediate data schema.
+- [Google Search AI Mode DOM Spec](docs/AI_MODE_DOM_SPEC.md) — Verified selectors and normalization rules for AI Mode sessions.
 - [Security Notes](docs/SECURITY.md) — Manifest V3 permissions, threat model, and zero-telemetry design.
 
 ---

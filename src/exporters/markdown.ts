@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import type { ChatData, Citation, ImageAsset, Thought } from '../content/types';
+import { getSourceLabel } from '../content/types';
 import { imageFile, imageIds } from './imageFiles';
 
 function renderThought(thought: Thought): string {
@@ -46,12 +47,13 @@ export async function exportMarkdownZip(chatData: ChatData, filename: string): P
 }
 
 export function exportMarkdown(chatData: ChatData, bundled = false): string {
-  const { title, turns, images } = chatData;
+  const { title, turns, images, source } = chatData;
+  const sourceLabel = getSourceLabel(source);
   const lines: string[] = [];
 
   lines.push(`# ${title}`);
   lines.push('');
-  lines.push(`*Exported from Gemini on ${new Date().toLocaleString()}*`);
+  lines.push(`*Exported from ${sourceLabel} on ${new Date().toLocaleString()}*`);
   lines.push('');
   lines.push('---');
   lines.push('');
@@ -99,7 +101,7 @@ export function exportMarkdown(chatData: ChatData, bundled = false): string {
         if (img) lines.push('', imageMarkdown(img, bundled));
       }
     } else {
-      lines.push(`## 🤖 Gemini`);
+      lines.push(`## 🤖 ${sourceLabel}`);
       lines.push('');
 
       if (turn.thought) {

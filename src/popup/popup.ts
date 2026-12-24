@@ -1,4 +1,5 @@
-import type { ChatData } from '../content/types';
+import type { ChatData, ChatSource } from '../content/types';
+import { detectPageSource } from '../shared/supportedUrls';
 import { exportMarkdown, exportMarkdownZip } from '../exporters/markdown';
 import { exportJson } from '../exporters/json';
 import { exportDocx } from '../exporters/docx';
@@ -23,19 +24,26 @@ export function setButtonsDisabled(disabled: boolean): void {
  * anything but word chars/whitespace/hyphens, collapses whitespace to
  * single hyphens, and caps length so exports never fail on odd titles.
  */
-export function buildSafeFilename(title: string): string {
+export function buildSafeFilename(title: string, source?: ChatSource): string {
+  const fallback = source === 'ai-mode' ? 'ai-mode-chat' : 'gemini-chat';
   return (
     title
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
-      .substring(0, 60) || 'gemini-chat'
+      .substring(0, 60) || fallback
   );
 }
 
-export async function getActiveGeminiTab(): Promise<chrome.tabs.Tab | null> {
+export async function getActiveSupportedTab(): Promise<{ tab: chrome.tabs.Tab; source: ChatSource } | null> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab || !tab.url?.includes('gemini.google.com')) return null;
-  return tab;
+  if (!tab) return null;
+  const source = detectPageSource(tab.url);
+  if (!source) return null;
+  return { tab, source };
+}
+
+export async function getActiveGeminiTab(): Promise<chrome.tabs.Tab | null> {
+  return (await getActiveSupportedTab())?.tab ?? null;
 }
 
 /**
@@ -67,32 +75,47 @@ export async function sendMessageWithInject<T>(tabId: number, message: unknown):
 }
 
 export async function init(): Promise<void> {
-  const tab = await getActiveGeminiTab();
-  if (!tab) {
-    chatTitleEl.textContent = 'Not on Gemini – open a chat first';
+  const supported = await getActiveSupportedTab();
+  if (!supported) {
+    chatTitleEl.textContent = 'Not on Gemini or Google AI Mode – open a chat first';
     setButtonsDisabled(true);
     return;
   }
 
+  const { tab, source } = supported;
   try {
-    const result = await sendMessageWithInject<{ title?: string }>(tab.id!, { action: 'getTitle' });
+    const result = await sendMessageWithInject<{
+      title?: string | null;
+      source?: ChatSource;
+      hasChat?: boolean;
+    }>(tab.id!, { action: 'getTitle' });
+    if (result?.hasChat === false) {
+      chatTitleEl.textContent = 'No AI Mode conversation open on this page';
+      setButtonsDisabled(true);
+      return;
+    }
     if (result?.title) {
       chatTitleEl.textContent = result.title;
     } else {
-      chatTitleEl.textContent = 'Gemini chat detected';
+      chatTitleEl.textContent =
+        source === 'ai-mode' ? 'Google AI Mode detected' : 'Gemini chat detected';
     }
   } catch {
-    chatTitleEl.textContent = 'Open a Gemini chat to export';
+    chatTitleEl.textContent =
+      source === 'ai-mode'
+        ? 'Open a Google AI Mode chat to export'
+        : 'Open a Gemini chat to export';
   }
 }
 
 export async function handleExportClick(format: string | undefined): Promise<void> {
-  const tab = await getActiveGeminiTab();
-  if (!tab) {
-    showStatus('Please open a Gemini chat tab first.', 'error');
+  const supported = await getActiveSupportedTab();
+  if (!supported) {
+    showStatus('Please open a Gemini or Google AI Mode tab first.', 'error');
     return;
   }
 
+  const { tab, source } = supported;
   showStatus('Extracting chat content…', 'loading');
   setButtonsDisabled(true);
 
@@ -110,7 +133,7 @@ export async function handleExportClick(format: string | undefined): Promise<voi
 
     showStatus('Generating export…', 'loading');
 
-    const safeName = buildSafeFilename(chatData.title);
+    const safeName = buildSafeFilename(chatData.title, chatData.source ?? source);
 
     if (format === 'copy') {
       await navigator.clipboard.writeText(exportMarkdown(chatData));

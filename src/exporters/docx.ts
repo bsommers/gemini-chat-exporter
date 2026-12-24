@@ -14,6 +14,7 @@ import {
   ExternalHyperlink
 } from 'docx';
 import type { ChatData, Citation, ImageAsset, Thought } from '../content/types';
+import { getSourceLabel } from '../content/types';
 import { sanitizeHtml } from './sanitizer';
 import { imageIds } from './imageFiles';
 
@@ -45,7 +46,8 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
 }
 
 export async function exportDocx(chatData: ChatData): Promise<Blob> {
-  const { title, turns, images } = chatData;
+  const { title, turns, images, source } = chatData;
+  const sourceLabel = getSourceLabel(source);
 
   // Image lookup
   const imageMap: Record<string, ImageAsset> = {};
@@ -316,7 +318,7 @@ export async function exportDocx(chatData: ChatData): Promise<Blob> {
     new Paragraph({
       children: [
         new TextRun({
-          text: `Exported from Gemini on ${new Date().toLocaleString()}`,
+          text: `Exported from ${sourceLabel} on ${new Date().toLocaleString()}`,
           italics: true,
           color: '666666',
           size: 20
@@ -335,7 +337,7 @@ export async function exportDocx(chatData: ChatData): Promise<Blob> {
       new Paragraph({
         children: [
           new TextRun({
-            text: isUser ? '👤 You' : '✦ Gemini',
+            text: isUser ? '👤 You' : `✦ ${sourceLabel}`,
             bold: true,
             color: isUser ? '6B2FBA' : '1A73E8',
             size: 24

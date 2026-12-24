@@ -70,6 +70,21 @@ describe('popup.ts', () => {
       const tab = await getActiveGeminiTab();
       expect(tab?.id).toBe(1);
     });
+
+    it('detects Google Search AI Mode URLs and share.google/aimode links', async () => {
+      const chromeMock = (globalThis as any).chrome;
+      const { getActiveSupportedTab } = await loadPopup();
+
+      for (const url of [
+        'https://www.google.com/search?q=test&udm=50',
+        'https://www.google.com/webhp',
+        'https://share.google/aimode/RaGx5zRpnJ4102wOC'
+      ]) {
+        chromeMock.tabs.query.mockResolvedValue([{ id: 2, url }]);
+        const result = await getActiveSupportedTab();
+        expect(result).toEqual({ tab: { id: 2, url }, source: 'ai-mode' });
+      }
+    });
   });
 
   describe('sendMessageWithInject', () => {
@@ -130,6 +145,18 @@ describe('popup.ts', () => {
 
       expect(document.getElementById('chatTitle')!.textContent).toBe('My Conversation');
     });
+
+    it('disables export buttons when on google.com/webhp with no active AI Mode thread', async () => {
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 3, url: 'https://www.google.com/webhp' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({ title: null, source: 'ai-mode', hasChat: false });
+      await loadPopup();
+      await new Promise((r) => setTimeout(r, 0));
+
+      const btn = document.querySelector<HTMLButtonElement>('.export-btn')!;
+      expect(btn.disabled).toBe(true);
+      expect(document.getElementById('chatTitle')!.textContent).toContain('No AI Mode conversation');
+    });
   });
 
   describe('handleExportClick', () => {
@@ -139,7 +166,7 @@ describe('popup.ts', () => {
       const { handleExportClick } = await loadPopup();
 
       await handleExportClick('markdown');
-      expect(document.getElementById('status')!.textContent).toContain('open a Gemini chat tab');
+      expect(document.getElementById('status')!.textContent).toContain('open a Gemini or Google AI Mode tab');
     });
 
     it('shows an error when the extracted chat has no turns', async () => {
@@ -222,6 +249,32 @@ describe('popup.ts', () => {
 
       await handleExportClick('carrier-pigeon');
       expect(document.getElementById('status')!.textContent).toContain('Unknown format');
+    });
+
+    it('exports AI Mode markdown with Google AI Mode branding and fallback filename', async () => {
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 4, url: 'https://www.google.com/search?q=x&udm=50' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({
+        title: '???',
+        source: 'ai-mode',
+        turns: [{ role: 'model', text: 'Answer', html: '<p>Answer</p>' }],
+        images: []
+      });
+      const { handleExportClick } = await loadPopup();
+
+      await handleExportClick('markdown');
+
+      expect(chromeMock.downloads.download).toHaveBeenCalledTimes(1);
+      const call = chromeMock.downloads.download.mock.calls[0][0];
+      expect(call.filename).toBe('ai-mode-chat.md');
+      const blob = vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob;
+      const text = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsText(blob);
+      });
+      expect(text).toContain('Exported from Google AI Mode');
+      expect(text).toContain('## 🤖 Google AI Mode');
     });
 
     it('re-enables export buttons after the export completes', async () => {
