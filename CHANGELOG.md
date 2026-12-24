@@ -7,8 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned (v1.2.1)
-- **Fix Markdown export with images (`x.y.(z+1)` bugfix):** Markdown export currently emits hyperlinks to external/static CDN URLs in a plain `.md` file instead of downloading the actual images and saving a `.zip` bundle with an `images/` folder (as documented in the popup, README, and docs). Suspected regression prior to `v1.2.0`; check `src/content/scrapers/imageScraper.ts` and `src/popup/fetchImages.ts` (e.g., `credentials: 'include'` failing on `Access-Control-Allow-Origin: *` CDNs or missing host permissions), which leaves `img.base64` null and causes `src/popup/popup.ts` to skip `exportMarkdownZip`.
+### Fixed
+- **Markdown export with images now reliably bundles `.zip` archives:** Added a shared image fetch and validation helper (`src/shared/imageFetch.ts`) that retries with `credentials: 'omit'` after `credentials: 'include'` fails (fixing CORS errors on `Access-Control-Allow-Origin: *` CDNs), rejects non-image HTTP 200 responses (e.g., sign-in pages), sniffs magic bytes for `application/octet-stream` responses, and supports `data-src`/`srcset` and canvas fallbacks. Expanded `host_permissions` with Google image CDN hosts (`*.usercontent.google.com`, `*.gstatic.com`, `*.ggpht.com`), collected model-turn images rendered outside `.markdown`, added `avif`/`bmp` extension mapping, and handled non-base64 `data:` image URIs and prefixed placeholder URLs in Markdown ZIP export.
 
 ## [v1.2.0] - 2026-12-23
 

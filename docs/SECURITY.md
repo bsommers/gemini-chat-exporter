@@ -19,10 +19,10 @@ No data ever leaves your machine. There are no analytics, no telemetry, no track
 
 | Permission | Why it's needed | Scope & Restrictions |
 |---|---|---|
-| `activeTab` | Read the active tab when the user clicks the extension icon | Temporary access granted only on explicit user click |
-| `scripting` | Inject `content.js` into tabs that were open before extension installation | Strictly restricted by `host_permissions` to `https://gemini.google.com/*` |
-| `downloads` | Save exported files (.md, .docx, .html, .zip, .json) to your computer | Local filesystem only via Chrome's download API |
-| `host_permissions: https://gemini.google.com/*` | Constrains content script execution to Gemini only | Cannot run on any other domain or web origin |
+| `activeTab` | Read the active tab when the user clicks the extension icon, including on-demand Google Search AI Mode exports | Temporary access granted only on explicit user click (no broad `*.google.com` or `<all_urls>` permission) |
+| `scripting` | Inject `content.js` on demand into Gemini tabs open before install and Google Search AI Mode tabs | Constrained to `activeTab` and `host_permissions` |
+| `downloads` | Save exported files (.md, .docx, .html, .zip, .json) to your computer | Local filesystem only via browser download API |
+| `host_permissions` | Auto-run content script on Gemini and allow popup image fetches across Google media CDNs that redirect or block page CORS | Strictly limited to `https://gemini.google.com/*`, `https://lh3.google.com/*`, `https://*.googleusercontent.com/*`, `https://*.usercontent.google.com/*`, `https://*.gstatic.com/*`, and `https://*.ggpht.com/*` |
 
 The extension requests **no** access to browsing history, bookmarks, storage, web requests, cookies outside Gemini session fetching, cameras, microphones, geolocation, or arbitrary origins.
 
@@ -54,11 +54,6 @@ The extension requests **no** access to browsing history, bookmarks, storage, we
 **Risk:** Third-party code (`turndown`, `turndown-plugin-gfm`, `jszip`, `docx`, `dompurify`) ships inside the extension.
 
 **Mitigation:** Vite bundles it from the versions pinned in `package-lock.json`; nothing is loaded from the network at runtime.
-
----|---|---|
-| `lib/turndown.min.js` | `turndown` | 7.1.3 |
-| `lib/jszip.min.js` | `jszip` | 3.10.1 |
-| `lib/docx.min.js` | `docx` | 8.5.0 |
 
 ---
 

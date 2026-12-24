@@ -89,6 +89,35 @@ describe('scrapeModelTurn', () => {
     expect(turn.html).toContain('$x^2$');
   });
 
+  it('collects sibling images outside .markdown while ignoring chrome images', async () => {
+    document.body.innerHTML = `
+      <model-response>
+        <div class="response-container">
+          <div class="thought-container">
+            <img src="https://example.com/thought-img.png" alt="thought" />
+          </div>
+          <div class="markdown response-content"><p>Here is your image:</p></div>
+          <generated-image>
+            <div class="image-container">
+              <img src="https://example.com/generated.png" alt="generated" />
+              <button><img src="https://example.com/btn-img.png" alt="btn" /></button>
+            </div>
+          </generated-image>
+          <div class="grounding-card">
+            <img src="https://example.com/source-thumb.png" alt="thumb" />
+          </div>
+        </div>
+      </model-response>
+    `;
+    const node = document.querySelector('model-response')!;
+    const images: ImageAsset[] = [];
+    const turn = await scrapeModelTurn(node, images, { value: 0 });
+
+    expect(images).toHaveLength(1);
+    expect(images[0]!.src).toBe('https://example.com/generated.png');
+    expect(turn.html).toContain('__IMAGE_PLACEHOLDER__image-0');
+  });
+
   it('falls back to the whole node when no markdown/response-content container is found', async () => {
     document.body.innerHTML = `<model-response><p>bare response</p></model-response>`;
     const node = document.querySelector('model-response')!;

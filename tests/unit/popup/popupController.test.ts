@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import JSZip from 'jszip';
+import { blobToBuffer } from '../../helpers/blob';
 
 const POPUP_BODY = `
   <div class="chat-title" id="chatTitle">Detecting chat…</div>
@@ -28,6 +30,10 @@ describe('popup.ts', () => {
     // constructor for anything else that touches it.
     URL.createObjectURL = vi.fn(() => 'blob:mock-url');
     URL.revokeObjectURL = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   describe('buildSafeFilename', () => {
@@ -275,6 +281,83 @@ describe('popup.ts', () => {
       });
       expect(text).toContain('Exported from Google AI Mode');
       expect(text).toContain('## 🤖 Google AI Mode');
+    });
+
+    it('downloads a markdown ZIP with images when fetchMissingImages recovers via omit fallback', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(new TypeError('CORS error'))
+        .mockResolvedValueOnce({
+          ok: true,
+          blob: async () => new Blob(['fake-png'], { type: 'image/png' })
+        });
+      vi.stubGlobal('fetch', fetchMock);
+
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 1, url: 'https://gemini.google.com/app' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({
+        title: 'Pic Chat',
+        turns: [
+          {
+            role: 'model',
+            text: 'Here is a picture',
+            html: '<p>Here is a picture</p><img src="__IMAGE_PLACEHOLDER__image-0" alt="chart" />'
+          }
+        ],
+        images: [
+          {
+            id: 'image-0',
+            src: 'https://cdn.example.com/chart.png',
+            alt: 'chart',
+            base64: null,
+            ext: 'png'
+          }
+        ]
+      });
+      const { handleExportClick } = await loadPopup();
+
+      await handleExportClick('markdown');
+
+      expect(chromeMock.downloads.download).toHaveBeenCalledTimes(1);
+      expect(chromeMock.downloads.download.mock.calls[0][0].filename).toBe('Pic-Chat-markdown.zip');
+      const blob = vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob;
+      const zip = await JSZip.loadAsync(await blobToBuffer(blob));
+      const md = await zip.file('Pic-Chat.md')!.async('string');
+      expect(md).toContain('![chart](images/image-0.png)');
+      expect(zip.file('images/image-0.png')).not.toBeNull();
+    });
+
+    it('falls back to a plain .md file with a missing-image note when all fetches fail', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network error')));
+
+      const chromeMock = (globalThis as any).chrome;
+      chromeMock.tabs.query.mockResolvedValue([{ id: 1, url: 'https://gemini.google.com/app' }]);
+      chromeMock.tabs.sendMessage.mockResolvedValue({
+        title: 'Offline Chat',
+        turns: [
+          {
+            role: 'model',
+            text: 'Here is a picture',
+            html: '<p>Here is a picture</p><img src="__IMAGE_PLACEHOLDER__image-0" alt="chart" />'
+          }
+        ],
+        images: [
+          {
+            id: 'image-0',
+            src: 'https://cdn.example.com/chart.png',
+            alt: 'chart',
+            base64: null,
+            ext: 'png'
+          }
+        ]
+      });
+      const { handleExportClick } = await loadPopup();
+
+      await handleExportClick('markdown');
+
+      expect(chromeMock.downloads.download).toHaveBeenCalledTimes(1);
+      expect(chromeMock.downloads.download.mock.calls[0][0].filename).toBe('Offline-Chat.md');
+      expect(document.getElementById('status')!.textContent).toContain('(1 image could not be downloaded)');
     });
 
     it('re-enables export buttons after the export completes', async () => {

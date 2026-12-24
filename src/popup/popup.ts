@@ -147,7 +147,7 @@ export async function handleExportClick(format: string | undefined): Promise<voi
     switch (format) {
       case 'markdown': {
         // Images need files alongside the Markdown, so those chats become a ZIP.
-        if (chatData.images.some((img) => img.base64)) {
+        if (chatData.images.some((img) => img.base64?.startsWith('data:'))) {
           blob = await exportMarkdownZip(chatData, `${safeName}.md`);
           filename = `${safeName}-markdown.zip`;
         } else {

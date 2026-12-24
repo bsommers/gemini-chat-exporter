@@ -6,6 +6,9 @@ import { scrapeMath } from './mathScraper';
 import { scrapeCitations } from './citationScraper';
 import { scrapeImages } from './imageScraper';
 
+const EXCLUDED_IMAGE_ANCESTOR_SELECTOR =
+  '.thought-container, thought-box, details.thought-details, .thinking-process, [data-thought-box], .grounding-card, .sources-container, button, [role="button"], [aria-hidden="true"]';
+
 /**
  * Extracts a model-response turn: thinking trace, main markdown body (code
  * blocks normalized, math restored to TeX, images collected), and grounding
@@ -29,6 +32,16 @@ export async function scrapeModelTurn(
   const thought = scrapeThought(node, clone);
   scrapeCode(node, clone);
   scrapeMath(clone);
+
+  // Generated images and media attachments can sit in sibling containers
+  // outside `.markdown` inside `<model-response>`.
+  if (markdownEl !== node) {
+    node.querySelectorAll('img').forEach((img) => {
+      if (markdownEl.contains(img) || img.closest(EXCLUDED_IMAGE_ANCESTOR_SELECTOR)) return;
+      clone.appendChild(img.cloneNode(true));
+    });
+  }
+
   await scrapeImages(clone, images, imageCounter);
 
   const html = clone.innerHTML.trim();

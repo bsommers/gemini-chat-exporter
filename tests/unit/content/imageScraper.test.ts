@@ -50,6 +50,41 @@ describe('imgToBase64', () => {
     expect(result).toMatch(/^data:/);
   });
 
+  it('returns null when fetch returns non-image HTML (e.g. sign-in page)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: async () => new Blob(['<html>sign in</html>'], { type: 'text/html' })
+      })
+    );
+    const img = document.createElement('img');
+    img.src = 'https://example.com/photo.png';
+    await expect(imgToBase64(img)).resolves.toBeNull();
+  });
+
+  it('falls back to credentials: omit when credentials: include fails with CORS', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({
+        ok: true,
+        blob: async () => new Blob(['fake-webp'], { type: 'image/webp' })
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const img = document.createElement('img');
+    img.src = 'https://cdn.example.com/photo.webp';
+    const result = await imgToBase64(img);
+    expect(result).toMatch(/^data:image\/webp;base64,/);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://cdn.example.com/photo.webp', {
+      credentials: 'include'
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://cdn.example.com/photo.webp', {
+      credentials: 'omit'
+    });
+  });
+
   it('returns empty string unchanged when src is empty', async () => {
     const img = document.createElement('img');
     await expect(imgToBase64(img)).resolves.toBe('');
@@ -119,13 +154,40 @@ describe('scrapeImages', () => {
     expect(images.map((i) => i.id)).toEqual(['image-0', 'image-1']);
   });
 
+  it('extracts lazy-loaded data-src and srcset images and derives ext from MIME type', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: async () => new Blob(['fake-webp'], { type: 'image/webp' })
+      })
+    );
+
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<img data-src="https://example.com/lazy.webp" alt="lazy" />' +
+      '<img srcset="https://example.com/resp-1x.webp 1x, https://example.com/resp-2x.webp 2x" alt="resp" />';
+
+    const images: ImageAsset[] = [];
+    const counter = { value: 0 };
+    await scrapeImages(container, images, counter);
+
+    expect(images).toHaveLength(2);
+    expect(images[0]!.src).toBe('https://example.com/lazy.webp');
+    expect(images[0]!.ext).toBe('webp');
+    expect(images[1]!.src).toBe('https://example.com/resp-1x.webp');
+    expect(images[1]!.ext).toBe('webp');
+    expect(container.querySelectorAll('img')[0]!.hasAttribute('data-src')).toBe(false);
+    expect(container.querySelectorAll('img')[1]!.hasAttribute('srcset')).toBe(false);
+  });
+
   it('does not throw when a single image fetch fails, and still processes the rest', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockRejectedValueOnce(new Error('boom'))
-        .mockResolvedValueOnce({ ok: true, blob: async () => new Blob(['x'], { type: 'image/png' }) })
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url.includes('broken.png')) throw new Error('boom');
+        return { ok: true, blob: async () => new Blob(['x'], { type: 'image/png' }) };
+      })
     );
 
     const container = document.createElement('div');

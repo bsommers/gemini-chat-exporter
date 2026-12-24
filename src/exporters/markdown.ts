@@ -39,8 +39,19 @@ export async function exportMarkdownZip(chatData: ChatData, filename: string): P
   const zip = new JSZip();
   zip.file(filename, exportMarkdown(chatData, true));
   for (const img of chatData.images) {
-    if (img.base64?.startsWith('data:')) {
-      zip.file(imageFile(img), img.base64.slice(img.base64.indexOf(',') + 1), { base64: true });
+    if (!img.base64?.startsWith('data:')) continue;
+    const commaIdx = img.base64.indexOf(',');
+    if (commaIdx === -1) continue;
+    const meta = img.base64.slice(0, commaIdx);
+    const payload = img.base64.slice(commaIdx + 1);
+    if (/;base64$/i.test(meta)) {
+      zip.file(imageFile(img), payload, { base64: true });
+    } else {
+      try {
+        zip.file(imageFile(img), decodeURIComponent(payload));
+      } catch {
+        // Skip malformed percent-encoded data URI rather than aborting the ZIP.
+      }
     }
   }
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
@@ -84,7 +95,7 @@ export function exportMarkdown(chatData: ChatData, bundled = false): string {
     filter: (node) => node.nodeName === 'IMG' && !!(node as HTMLImageElement).getAttribute('src')?.includes('__IMAGE_PLACEHOLDER__'),
     replacement: (_content, node) => {
       const rawSrc = (node as HTMLImageElement).getAttribute('src') || '';
-      const id = rawSrc.replace('__IMAGE_PLACEHOLDER__', '');
+      const id = rawSrc.match(/__IMAGE_PLACEHOLDER__(image-\d+)/)?.[1] ?? rawSrc.replace('__IMAGE_PLACEHOLDER__', '');
       const imgMeta = images.find((i) => i.id === id);
       return imgMeta ? `\n${imageMarkdown(imgMeta, bundled)}\n` : '';
     }
