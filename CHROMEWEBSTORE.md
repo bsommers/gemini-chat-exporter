@@ -12,7 +12,7 @@
 | **Short Description** | Export Gemini chat sessions to Markdown, Word (.docx), Single Webpage, ZIP, or JSON. | Max 132 characters (Current: 86) |
 | **Category** | Productivity / Developer Tools | Required |
 | **Language** | English | Primary |
-| **Version** | 1.1.0 | Must match `manifest.json` |
+| **Version** | 1.2.0 | Must match `manifest.json` |
 
 ### Detailed Store Description
 
@@ -75,6 +75,10 @@ The Chrome Web Store review team requires explicit, specific explanations for ev
 
 ## 4. Version History
 
+- **v1.2.0** *(AI Mode & Firefox Release)*:
+  - Added Google Search AI Mode export support (`google.com/search`, `google.com/webhp`, and `share.google/aimode/*`) via `activeTab` on-demand injection with no broad `google.com` host permissions.
+  - Added Firefox 140+ build, cross-platform `install.sh`, and browser packaging script (`npm run package`).
+  - Added full chat history auto-scroll, uploaded image capture via popup host permissions, and Markdown image ZIP export.
 - **v1.1.0** *(Modernization Release)*:
   - Added support for Gemini Thinking / Deep Reasoning trace extraction.
   - Added LaTeX / KaTeX math equation extraction and Markdown math formatting.

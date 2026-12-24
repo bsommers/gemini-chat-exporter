@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v1.2.0] - 2026-12-23
 
 ### Added
+- **Google Search AI Mode export support**: Export live Google Search AI Mode sessions (`google.com/search`, `google.com/webhp`) and `share.google/aimode/*` links using `activeTab` and on-demand script injection without adding broad `google.com` host permissions. Includes source-aware branding across all exporters and `docs/AI_MODE_DOM_SPEC.md`.
 - Firefox 140+ build (`dist/firefox`), alongside Chrome (`dist/chrome`).
 - `npm run package` writes a zip for each browser.
 - `install.sh` installer, with optional Firefox signing.
@@ -15,9 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `src/` is now the only copy of the extension; the older root JavaScript and vendored libraries are removed.
-- JSON export now includes citations and embedded image data.
+- JSON export now includes `source`, citations, and embedded image data.
 
 ### Fixed
+- Auto-scroll to load the full Gemini chat history before exporting.
+- Collect uploaded user images across turns and download images blocked by page CORS using popup host permissions (`lh3.google.com`, `*.googleusercontent.com`).
+- Strip Gemini's hidden screen-reader prompt prefix so user prompts are not duplicated.
 - Markdown export now saves images (as a ZIP with an `images/` folder), including uploaded ones.
 - JSON export and Copy to Clipboard, missing from the `src/` popup, are back.
 - Download object URLs are no longer revoked as soon as the download starts.
