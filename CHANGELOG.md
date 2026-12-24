@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Planned (v1.2.1)
+- **Fix Markdown export with images (`x.y.(z+1)` bugfix):** Markdown export currently emits hyperlinks to external/static CDN URLs in a plain `.md` file instead of downloading the actual images and saving a `.zip` bundle with an `images/` folder (as documented in the popup, README, and docs). Suspected regression prior to `v1.2.0`; check `src/content/scrapers/imageScraper.ts` and `src/popup/fetchImages.ts` (e.g., `credentials: 'include'` failing on `Access-Control-Allow-Origin: *` CDNs or missing host permissions), which leaves `img.base64` null and causes `src/popup/popup.ts` to skip `exportMarkdownZip`.
+
 ## [v1.2.0] - 2026-12-23
 
 ### Added
