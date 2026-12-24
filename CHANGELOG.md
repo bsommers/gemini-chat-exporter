@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v1.2.1] - 2026-12-23
 
 ### Fixed
 - **Markdown export with images now reliably bundles `.zip` archives:** Added a shared image fetch and validation helper (`src/shared/imageFetch.ts`) that retries with `credentials: 'omit'` after `credentials: 'include'` fails (fixing CORS errors on `Access-Control-Allow-Origin: *` CDNs), rejects non-image HTTP 200 responses (e.g., sign-in pages), sniffs magic bytes for `application/octet-stream` responses, and supports `data-src`/`srcset` and canvas fallbacks. Expanded `host_permissions` with Google image CDN hosts (`*.usercontent.google.com`, `*.gstatic.com`, `*.ggpht.com`), collected model-turn images rendered outside `.markdown`, added `avif`/`bmp` extension mapping, and handled non-base64 `data:` image URIs and prefixed placeholder URLs in Markdown ZIP export.

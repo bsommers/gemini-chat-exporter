@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini Chat Exporter",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Export Gemini and Google Search AI Mode sessions to Markdown, Word Doc, HTML, HTML+Images, or JSON.",
   "permissions": ["downloads", "scripting", "activeTab"],
   "host_permissions": [

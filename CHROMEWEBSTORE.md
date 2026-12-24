@@ -12,7 +12,7 @@
 | **Short Description** | Export Gemini chat sessions to Markdown, Word (.docx), Single Webpage, ZIP, or JSON. | Max 132 characters (Current: 86) |
 | **Category** | Productivity / Developer Tools | Required |
 | **Language** | English | Primary |
-| **Version** | 1.2.0 | Must match `manifest.json` |
+| **Version** | 1.2.1 | Must match `manifest.json` |
 
 ### Detailed Store Description
 
@@ -75,6 +75,9 @@ The Chrome Web Store review team requires explicit, specific explanations for ev
 
 ## 4. Version History
 
+- **v1.2.1** *(Markdown Image ZIP Bugfix)*:
+  - Fixed Markdown export with images falling back to external CDN URLs instead of bundling a `.zip` archive with an `images/` folder.
+  - Added two-pass image fetching (`credentials: 'include'` with fallback to `'omit'` for `Access-Control-Allow-Origin: *` CDNs), MIME and magic-byte validation, additional Google image CDN host permissions (`*.usercontent.google.com`, `*.gstatic.com`, `*.ggpht.com`), sibling model-turn image capture, and non-base64 `data:` URI / prefixed placeholder handling.
 - **v1.2.0** *(AI Mode & Firefox Release)*:
   - Added Google Search AI Mode export support (`google.com/search`, `google.com/webhp`, and `share.google/aimode/*`) via `activeTab` on-demand injection with no broad `google.com` host permissions.
   - Added Firefox 140+ build, cross-platform `install.sh`, and browser packaging script (`npm run package`).
