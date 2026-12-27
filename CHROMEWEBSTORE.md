@@ -12,7 +12,7 @@
 | **Short Description** | Export Gemini chat sessions to Markdown, Word (.docx), Single Webpage, ZIP, or JSON. | Max 132 characters (Current: 86) |
 | **Category** | Productivity / Developer Tools | Required |
 | **Language** | English | Primary |
-| **Version** | 1.2.1 | Must match `manifest.json` |
+| **Version** | 1.2.2 | Must match `manifest.json` |
 
 ### Detailed Store Description
 
