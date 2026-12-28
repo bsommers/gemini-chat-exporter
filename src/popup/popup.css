@@ -181,3 +181,13 @@ body {
   background: rgba(189, 147, 249, 0.16);
   border-color: rgba(189, 147, 249, 0.45);
 }
+
+.images-btn {
+  background: rgba(80, 200, 120, 0.06);
+  border-color: rgba(80, 200, 120, 0.25);
+}
+
+.images-btn:hover {
+  background: rgba(80, 200, 120, 0.16);
+  border-color: rgba(80, 200, 120, 0.45);
+}

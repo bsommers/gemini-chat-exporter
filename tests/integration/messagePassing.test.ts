@@ -9,11 +9,12 @@ import '../../src/content/index';
  * not look the listener up via `globalThis.chrome` again after that).
  */
 const chromeAtContentScriptLoad = (globalThis as any).chrome;
+const registeredListener = chromeAtContentScriptLoad.runtime.onMessage.addListener.mock
+  .calls[0]?.[0] as ((msg: any, sender: any, sendResponse: (r: any) => void) => boolean | undefined) | undefined;
 
 function getRegisteredListener() {
-  const calls = chromeAtContentScriptLoad.runtime.onMessage.addListener.mock.calls;
-  expect(calls.length).toBeGreaterThan(0);
-  return calls[0][0] as (msg: any, sender: any, sendResponse: (r: any) => void) => boolean | undefined;
+  expect(registeredListener).toBeTypeOf('function');
+  return registeredListener!;
 }
 
 describe('content script message contract', () => {
@@ -63,6 +64,17 @@ describe('content script message contract', () => {
     const response = sendResponse.mock.calls[0]![0];
     expect(response.error).toBeDefined();
     expect(response.turns).toEqual([]);
+  });
+
+  it('responds asynchronously to downloadFullSizeImages with result counts', async () => {
+    const listener = getRegisteredListener();
+    const sendResponse = vi.fn();
+
+    const keptAlive = listener({ action: 'downloadFullSizeImages' }, {}, sendResponse);
+    expect(keptAlive).toBe(true);
+
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+    expect(sendResponse.mock.calls[0]![0]).toEqual({ total: 0, triggered: 0, failed: 0 });
   });
 
   it('ignores unknown message actions', () => {

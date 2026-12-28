@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.3.0] - 2026-12-27
+
+### Added
+- **Download Full-Size Images button**: Sequentially triggers Gemini's own `...` → **Download** menu action (`generated-image-overflow-menu` → `mat-mdc-menu-panel`) for each generated image in the active chat.
+- **Prompt-based filenames**: Renames downloaded full-size images (Chrome/Chromium) using the preceding `user-query` prompt slug (falling back to `<img alt>`, then `gemini-image`), numbering duplicate stems (`-1`, `-2`, …) and preserving the original file extension.
+
+### Changed
+- Upgraded devDependencies (`vitest` `^5.1.2`, `jsdom` `^31.3.0`), ran `npm audit fix` (0 vulnerabilities), approved `esbuild` install scripts, and set Vite `chunkSizeWarningLimit: 600` for the single-file popup bundle.
+
 ## [v1.2.2] - 2026-12-26
 
 ### Changed

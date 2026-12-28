@@ -6,6 +6,7 @@ import { exportDocx } from '../exporters/docx';
 import { exportHtmlSingle } from '../exporters/htmlSingle';
 import { exportHtmlLinked } from '../exporters/htmlLinked';
 import { fetchMissingImages } from './fetchImages';
+import type { FullSizeDownloadResult } from '../content/scrapers/fullSizeImages';
 
 const statusEl = document.getElementById('status')!;
 const chatTitleEl = document.getElementById('chatTitle')!;
@@ -116,6 +117,43 @@ export async function handleExportClick(format: string | undefined): Promise<voi
   }
 
   const { tab, source } = supported;
+
+  if (format === 'download_images') {
+    showStatus('Triggering full-size image downloads…', 'loading');
+    setButtonsDisabled(true);
+    try {
+      const result = await sendMessageWithInject<FullSizeDownloadResult>(tab.id!, {
+        action: 'downloadFullSizeImages'
+      });
+      if (result?.error) {
+        showStatus(`Error: ${result.error}`, 'error');
+        return;
+      }
+      if (!result || result.total === 0) {
+        showStatus('No generated image … menus found on this page.', 'info');
+        return;
+      }
+      if (result.failed > 0) {
+        showStatus(
+          `Started ${result.triggered}/${result.total} image download${result.total === 1 ? '' : 's'} (${result.failed} failed).`,
+          result.triggered > 0 ? 'info' : 'error'
+        );
+        return;
+      }
+      showStatus(
+        `✓ Started ${result.triggered} full-size image download${result.triggered === 1 ? '' : 's'}.`,
+        'success'
+      );
+    } catch (err) {
+      console.error('Full-size image download error:', err);
+      const message = err instanceof Error ? err.message : String(err);
+      showStatus(`Error: ${message}`, 'error');
+    } finally {
+      setButtonsDisabled(false);
+    }
+    return;
+  }
+
   showStatus('Extracting chat content…', 'loading');
   setButtonsDisabled(true);
 

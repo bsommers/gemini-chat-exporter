@@ -26,6 +26,8 @@ export default defineConfig(() => {
     build: {
       outDir: 'dist/chrome',
       emptyOutDir: isFirst,
+      // Single-file IIFE popup bundles docx, jszip, turndown, and dompurify (~534 kB).
+      ...(name === 'popup' ? { chunkSizeWarningLimit: 600 } : {}),
       rollupOptions: {
         input: resolve(__dirname, ENTRIES[name]!),
         output: {
